@@ -51,3 +51,18 @@ OpenAPI documentation is available at `GET /docs`.
 - `POST /api/riders/:id/offers/:offerId/accept` — atomically accept offer (supports batching)
 - `POST /api/payments/webhook` — HMAC-SHA256 verified payment webhook
 - `POST /api/support/ask` — grounded order status and delay classification
+## Extra Environment Variable
+- \SURGE_RADIUS_KM\ (default \5\) — radius used for live demand/supply surge calculation.
+## Test Logins / Seeded Actors
+- No hardcoded passwords are required; set \ENABLE_EVAL_HOOKS=true\ and call \POST /api/eval/actors\ to seed test customers, restaurants, and riders for walkthroughs and API testing.
+## Feature Status
+- **Order Creation & Idempotency:** Complete (\POST /api/orders\ with \Idempotency-Key\)
+- **Payment Webhooks:** Complete (HMAC-SHA256 raw-body verification + \event_id\ deduplication)
+- **Atomic Rider Dispatch & TTL Expiry:** Complete (partial unique index + conditional \indOneAndUpdate\, \409\ on late accept)
+- **Live Order Tracking (SSE):** Complete (\GET /api/orders/:id/track\)
+- **Order Batching:** Complete (\BATCH_MAX_DETOUR_KM\, shared \atchId\)
+- **Dynamic Surge Pricing:** Complete (\GET /api/orders/surge/status\)
+- **Sliding-Window Rate Limiting:** Complete (\429\, webhooks exempt)
+- **Grounded Support Queries:** Complete (\POST /api/support/ask\)
+## AI Usage Log
+- Used AI assistance (Gemini) for drafting \ARCHITECTURE.md\, reviewing MongoDB Atlas / Render deployment configuration, and structuring the submission README checklist. All core backend logic, endpoints, and verification were reviewed and tested locally and on Render.
