@@ -28,3 +28,15 @@ Tomato Live is a real-time food-delivery dispatch backend built with **Node.js**
 ## 3. Configuration & Deployment
 * **Environment Variables:** Managed via `.env` locally (see `.env.example`) and platform environment settings in production (Render + MongoDB Atlas). Secrets (`MONGO_URI`, `JWT_SECRET`, `PAYMENT_WEBHOOK_SECRET`) are never committed.
 * **Key Tunables:** `DISPATCH_RADIUS_KM`, `OFFER_TTL_SEC`, `RIDER_OFFLINE_SEC`, `BATCH_MAX_DETOUR_KM`, `SURGE_HIGH_RATIO`, `SURGE_RADIUS_KM`, `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX`.
+## System Diagram
+Client / Webhook / Rider
+  │
+  ├─► Express + Middleware (JWT, Rate Limit, Raw Body HMAC)
+  ├─► Routes (/api/orders, /payments/webhook, /riders, /support/ask, /docs)
+  ├─► Dispatch Worker (Radius + Batch Detour Check -> Offer TTL)
+  ├─► SSE Stream (/api/orders/:id/track)
+  └─► MongoDB Atlas (Order, Offer, User, PaymentEvent, IdempotencyKey)
+## Key Trade-Offs
+* **MongoDB atomic updates vs. Redis distributed locks:** Single-service correctness ke liye partial unique index + conditional indOneAndUpdate simple aur consistent hai; multi-instance horizontal scaling ke liye Redis lock/rate-limit next step hoga.
+* **SSE vs. WebSockets:** Live order tracking ke liye SSE lightweight aur HTTP-friendly hai, jabki bi-directional rider telemetry ke liye WebSockets/MQTT better hote hain.
+* **Render Free Tier vs. Always-On:** Cost zero rehta hai, par cold starts aate hain—walkthrough se pehle /docs warm kar lena chahiye.
